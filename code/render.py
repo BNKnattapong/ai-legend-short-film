@@ -141,26 +141,29 @@ def draw_label(img, lab, t):
     img.paste(l, (int(cx - l.width / 2), int(cy - l.height / 2)), l)
 _labels = {}
 
+TITLE, TITLE_SUB = "ดอยงุ้ม", "ตำบลห้วยยาบ · อำเภอบ้านธิ · ลำพูน"
 def draw_title(img, t, d_):
     u = min(1, max(0, (t - 0.5) / 0.8))
     if u <= 0: return
     lay = Image.new("RGBA", img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     a = int(255 * u)
-    b = d.textbbox((0, 0), "ดอยงุ้ม", font=F_TITLE)
+    b = d.textbbox((0, 0), TITLE, font=F_TITLE)
     x = W / 2 - (b[2] - b[0]) / 2 - b[0]
-    d.text((x + 5, 1105), "ดอยงุ้ม", font=F_TITLE, fill=(30, 20, 10, int(a * 0.5)))
-    d.text((x, 1100), "ดอยงุ้ม", font=F_TITLE, fill=(250, 240, 214, a))
-    sub = "ตำบลห้วยยาบ · อำเภอบ้านธิ · ลำพูน"
+    d.text((x + 5, 1105), TITLE, font=F_TITLE, fill=(30, 20, 10, int(a * 0.5)))
+    d.text((x, 1100), TITLE, font=F_TITLE, fill=(250, 240, 214, a))
+    sub = TITLE_SUB
     b = d.textbbox((0, 0), sub, font=F_LAB2)
     d.text((W / 2 - (b[2] - b[0]) / 2 - b[0] + 2, 1312), sub, font=F_LAB2, fill=(30, 20, 10, int(a * 0.5)))
     d.text((W / 2 - (b[2] - b[0]) / 2 - b[0], 1310), sub, font=F_LAB2, fill=(250, 240, 214, a))
     img.paste(lay, (0, 0), lay)
 
+STYLE = None  # optional per-frame restyle: f(img 1080x1920, shot index) -> img (see styles.py)
 def frame(i, t):
     sh = SHOTS[i]; D = dur(sh); u = t / D
     base, extra = bg(sh["s"])
     anim = None
-    if sh.get("anim") == "rockfall": anim = rockfall_anim(extra, seed=i)
+    if callable(sh.get("anim")): anim = sh["anim"](extra)
+    elif sh.get("anim") == "rockfall": anim = rockfall_anim(extra, seed=i)
     elif sh.get("anim") == "storm": anim = storm_anim()
     elif sh.get("anim") == "redline": anim = redline_anim()
     src = base
@@ -175,6 +178,7 @@ def frame(i, t):
     ww, hh = SW / z, SH / z
     cx = min(max(cx, ww / 2), SW - ww / 2); cy = min(max(cy, hh / 2), SH - hh / 2)
     img = src.resize((W, H), Image.BILINEAR, box=(cx - ww / 2, cy - hh / 2, cx + ww / 2, cy + hh / 2))
+    if STYLE: img = STYLE(img, i)
     if sh.get("title"):
         img = Image.blend(img, Image.new("RGB", img.size, (30, 22, 18)), 0.25 * min(1, t / 1.0))
     a = np.asarray(img, np.float32) * VIG

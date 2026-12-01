@@ -149,8 +149,8 @@ def boulder(d, x, y, r, rnd, col=None):
     d.line([(x - r * 0.4, y - r * 0.2), (x + r * 0.1, y - r * 0.4)], fill=mix(col, CREAM, 0.4), width=3)
 
 # ---------- figures ----------
-def person(d, x, y, s, kind="villager", pose=None, face=1, sit=False, col=None):
-    """Flat mural figure. y = feet (or seat) line. s = height in px."""
+def person(d, x, y, s, kind="villager", pose=None, face=1, sit=False, col=None, noface=False):
+    """Flat mural figure. y = feet (or seat) line. s = height in px. noface=True: no eyes (sacred figures)."""
     pose = pose or {}
     o = max(2, int(s * 0.012))
     skin = GOLD if kind == "buddha" else SKIN
@@ -226,6 +226,7 @@ def person(d, x, y, s, kind="villager", pose=None, face=1, sit=False, col=None):
     else:
         d.chord([x - r * 1.02, hy - r * 1.08, x + r * 1.02, hy + r * 0.2], 180, 360, fill=(40, 30, 24))
         d.ellipse([x - r * 0.35, hy - r * 1.55, x + r * 0.35, hy - r * 0.85], fill=(40, 30, 24))
+    if noface: return L, R
     # eye + brow (profile-ish)
     ex = x + face * r * 0.35
     d.line([(ex - r * 0.25, hy - r * 0.05), (ex + r * 0.25, hy - r * 0.1)], fill=DARK, width=max(2, o))
