@@ -95,6 +95,7 @@ def ease(u): return 0.5 - 0.5 * math.cos(math.pi * min(1, max(0, u)))
 yy, xx = np.mgrid[0:H, 0:W]
 VIG = (1 - 0.32 * (((xx - W / 2) / (W * 0.75)) ** 2 + ((yy - H / 2) / (H * 0.7)) ** 2))[..., None].astype(np.float32)
 
+SUB_CY = 1210  # subtitle centre (px from top of the 1920 frame); episodes can override
 def draw_sub(img, text):
     if not text: return
     lines = text.split("|")
@@ -102,7 +103,7 @@ def draw_sub(img, text):
     boxes = [d.textbbox((0, 0), l, font=F_SUB) for l in lines]
     lh = 76
     tw = max(b[2] - b[0] for b in boxes)
-    cx, cy = W / 2, 1210
+    cx, cy = W / 2, SUB_CY
     top = cy - lh * len(lines) / 2
     pad = 30
     d.rounded_rectangle([cx - tw / 2 - pad, top - 14, cx + tw / 2 + pad, top + lh * len(lines) + 10], 22, fill=(36, 26, 22, 185))
