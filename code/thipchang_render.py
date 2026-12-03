@@ -59,6 +59,8 @@ SHOTS = [
 R.SHOTS = SHOTS
 R.bg = bg
 R.SUB_CY = 1210 + int(0.20 * R.H)   # ซับต่ำลง 20% ของความสูงจอ (1210 → 1594)
+if os.environ.get("NO_SUB"):        # NO_SUB=1 → ไม่ใส่ซับ (เวอร์ชันไม่มีซับไตเติล)
+    R.draw_sub = lambda img, text: None
 
 _frame = R.frame
 def frame(i, t):
